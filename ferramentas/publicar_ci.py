@@ -1,4 +1,4 @@
-# -*- coding: utf-8 -*-
+# -*- coding: utf-8 -*-  (publicação automática)
 """
 Publicação automática do SAFT_EXCEL, corrida pelo GitHub Actions (.github/workflows/publicar.yml).
 
