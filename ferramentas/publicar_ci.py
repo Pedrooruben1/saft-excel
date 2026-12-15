@@ -159,4 +159,13 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except SystemExit as e:
+        if e.code not in (None, 0):
+            # anotação visível no resumo da execução (e pela API de check-runs)
+            print(f"::error title=Publicação falhou::{e.code}")
+        raise
+    except Exception as e:
+        print(f"::error title=Publicação falhou::{type(e).__name__}: {e}")
+        raise
