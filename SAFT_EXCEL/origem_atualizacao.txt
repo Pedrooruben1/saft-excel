@@ -1,0 +1,4 @@
+# Pasta partilhada de onde este programa recebe atualizações.
+# Escreva o caminho na primeira linha sem # (pode usar %USERPROFILE%). Exemplos:
+#   \\servidor\partilha\Ferramentas\SAFT_EXCEL
+#   %USERPROFILE%\SVTM\Ferramentas - Documentos\SAFT_EXCEL

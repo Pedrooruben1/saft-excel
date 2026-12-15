@@ -1,0 +1,12 @@
+# Nunca guardar dados de clientes neste repositório
+*.xml
+*.XML
+*.zip
+*.xlsx
+*.xls
+*.csv
+*.pem
+*.json
+!versao_assinada.json
+__pycache__/
+publicacoes/

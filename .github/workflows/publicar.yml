@@ -1,0 +1,35 @@
+name: Publicar versão
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "SAFT_EXCEL/**"
+      - "Instalar_tudo.bat"
+      - "LEIA-ME.txt"
+      - "ferramentas/publicar_ci.py"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publicar
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q "cryptography>=42.0"
+      - name: Publicar
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SEGREDO_ASSINATURA: ${{ secrets.SEGREDO_ASSINATURA }}
+          LEITURA_TOKEN: ${{ secrets.LEITURA_TOKEN }}
+          PASSWORD_GERAL: ${{ secrets.PASSWORD_GERAL }}
+        run: python ferramentas/publicar_ci.py

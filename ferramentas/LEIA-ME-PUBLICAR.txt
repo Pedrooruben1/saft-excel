@@ -1,0 +1,44 @@
+Publicar versões do SAFT_EXCEL (só para quem mantém o programa)
+===============================================================
+
+Como funciona
+  - A publicação é feita pelo GitHub Actions (workflow "Publicar versão"), não no PC.
+  - Corre sozinha quando há um commit em main que mexe em SAFT_EXCEL/, Instalar_tudo.bat
+    ou LEIA-ME.txt, e só publica se SAFT_EXCEL/versao.py tiver uma VERSAO maior do que
+    a publicada. Também se pode correr à mão: separador Actions > Publicar versão >
+    Run workflow.
+  - Cada publicação cria a release vN com o zip de instalação e grava versao_assinada.json.
+    O programa dos colegas lê esse ficheiro ao abrir e oferece a atualização.
+
+Segredos do repositório (Settings > Secrets and variables > Actions > New repository secret)
+  SEGREDO_ASSINATURA  frase longa (pelo menos 16 caracteres, de preferência mais de 30).
+                      A chave de assinatura é derivada dela. NÃO a mude: se mudar, os
+                      programas já instalados deixam de aceitar as versões novas e têm de
+                      ser reinstalados à mão. Guarde-a num sítio seguro.
+  LEITURA_TOKEN       token fine-grained, só para o repositório saft-excel,
+                      Contents: Read-only. Vai cifrado dentro do programa dos colegas.
+  PASSWORD_GERAL      password de ativação que se dá aos colegas.
+
+Segurança
+  - O programa dos colegas só instala versões assinadas e com o zip intacto (sha256).
+  - Quem souber a password geral consegue ler o repositório, mas não publicar.
+  - Quem tiver acesso de escrita a este repositório consegue publicar (o workflow usa os
+    segredos). Não dê acesso de escrita a mais ninguém.
+  - Nunca pôr SAF-T, Excel, CSV ou dados de clientes no repositório (o .gitignore bloqueia
+    os casos habituais).
+
+Renovar o token de leitura (antes de expirar)
+  1. Criar um token novo igual (Contents: Read-only, só saft-excel).
+  2. Settings > Secrets and variables > Actions > LEITURA_TOKEN > Update.
+  3. Subir VERSAO em SAFT_EXCEL/versao.py e fazer commit (ou pedir ao Claude).
+     Os colegas recebem o token novo com essa atualização, desde que o antigo ainda
+     esteja válido. Se já tiver expirado, têm de instalar à mão o zip da release nova.
+
+Mudar a password geral
+  Atualizar o segredo PASSWORD_GERAL e publicar uma versão nova. Depois de atualizarem,
+  os colegas têm de escrever a password nova uma vez.
+
+Colegas novos
+  Descarregar o SAFT_EXCEL-vN.zip da última release (Releases, à direita na página do
+  repositório), enviar-lhes o zip e dizer-lhes a password geral à parte.
+  Extrair tudo e correr Instalar_tudo.bat.

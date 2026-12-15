@@ -1,0 +1,56 @@
+SAFT_EXCEL - SAF-T de faturação para Excel
+==========================================
+
+Instalar (ou atualizar)
+1. Extrair o zip TODO para uma pasta (por exemplo, Transferências).
+2. Duplo clique em Instalar_tudo.bat.
+   - Se o Python 3.12 não estiver instalado, o instalador instala-o e pede para
+     fechar a janela e voltar a correr o Instalar_tudo.bat.
+   - Depois copia o programa para %LOCALAPPDATA%\SAFT_EXCEL\Programa, instala os
+     componentes (lxml e xlsxwriter) e cria o atalho "SAFT Excel" no Ambiente de Trabalho.
+3. Abrir o programa pelo atalho "SAFT Excel".
+
+Atualizações automáticas
+  Ao abrir, o programa verifica no GitHub se há versão nova. Se houver, aparece
+  "Atualização disponível"; com Sim, atualiza e reinicia sozinho.
+  Na primeira vez, o programa pede a "password de ativação". É uma password geral,
+  igual para todos: peça-a a quem distribui o programa. Só é pedida uma vez em cada
+  computador. Se for mudada, o programa volta a pedi-la.
+  Só são instaladas versões assinadas por quem publica.
+  Também se pode verificar no separador "Atualizações" > Verificar agora.
+  (Quem publica: ver ferramentas\LEIA-ME-PUBLICAR.txt no repositório.)
+
+Também se pode atualizar à mão, correndo de novo o Instalar_tudo.bat da versão nova. As entidades, o histórico e as opções ficam guardados em
+%LOCALAPPDATA%\SAFT_EXCEL\Dados e não se perdem.
+
+Utilização
+  Converter SAF-T      Adicionar ficheiros / Adicionar pasta, escolher a Pasta
+                       alternativa (de preferência fora do OneDrive) e Converter.
+  Gestor de entidades  pasta de destino por NIF.
+  Histórico            conversões feitas; duplo clique abre a pasta.
+
+Em cada empresa fica uma pasta por mês (Resumo e controlos, Documentos, Clientes,
+Produtos, Linhas, Anomalias) e o ficheiro "<Empresa> - <Ano> - Resumo anual.xlsx".
+
+Análise anual com Power Query (12 meses num só Excel)
+  Com a opção "Gerar dados para Power Query" ligada, cada conversão grava também
+  3 ficheiros CSV em <pasta da empresa>\_dados\AAAA-MM\ (documentos, taxas/motivos
+  e produtos). Ocupam cerca de 6 MB por mês.
+
+  No fim, o programa cria "Criar análise <ano>.vbs" na pasta da empresa e, se a opção
+  "Criar/atualizar o Excel de análise no fim" estiver ligada, corre-o: o Excel abre
+  sozinho e cria "<Empresa> - <Ano> - Análise.xlsx", com as folhas no formato do
+  LeitorSaft:
+      Resumo, Vendas por documento, Motivos Isenção, Vendas por dia,
+      Recapitulativos, Vendas por Produto
+  Todas as tabelas dinâmicas têm o filtro Ano.Mes (e Invoice.Period).
+  A folha "Vendas por documento" abre filtrada no último mês, porque o ano inteiro
+  pode ter centenas de milhares de documentos; mude o filtro para ver outros meses.
+
+  Quando converter meses novos, a análise é atualizada (os dados são lidos de novo
+  da pasta _dados). Também se pode atualizar à mão: abrir o ficheiro de análise e
+  usar Dados > Atualizar tudo, ou fazer duplo clique no "Criar análise <ano>.vbs",
+  ou usar o botão "Criar análise Excel agora".
+  Se apagar o ficheiro de análise, o .vbs cria-o de novo do zero.
+
+  Requisitos: Excel 2016 ou Microsoft 365 (Power Query incluído).
