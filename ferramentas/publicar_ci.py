@@ -179,3 +179,4 @@ if __name__ == "__main__":
     except Exception as e:
         print(f"::error title=Publicação falhou::{type(e).__name__}: {e}")
         raise
+
