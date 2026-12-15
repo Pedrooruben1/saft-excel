@@ -10,35 +10,26 @@ Como funciona
   - Cada publicação cria a release vN com o zip de instalação e grava versao_assinada.json.
     O programa dos colegas lê esse ficheiro ao abrir e oferece a atualização.
 
-Segredos do repositório (Settings > Secrets and variables > Actions > New repository secret)
-  SEGREDO_ASSINATURA  frase longa (pelo menos 16 caracteres, de preferência mais de 30).
-                      A chave de assinatura é derivada dela. NÃO a mude: se mudar, os
-                      programas já instalados deixam de aceitar as versões novas e têm de
-                      ser reinstalados à mão. Guarde-a num sítio seguro.
-  LEITURA_TOKEN       token fine-grained, só para o repositório saft-excel,
-                      Contents: Read-only. Vai cifrado dentro do programa dos colegas.
-  PASSWORD_GERAL      password de ativação que se dá aos colegas.
+O repositório é PÚBLICO
+  Os colegas descarregam as atualizações sem token nem password. Qualquer pessoa pode
+  ver o código, mas não consegue publicar: o programa só instala versões assinadas.
+
+Segredo do repositório (Settings > Secrets and variables > Actions)
+  SEGREDO_ASSINATURA  frase longa (mais de 16 caracteres). A chave de assinatura é
+                      derivada dela. NÃO a mude: se mudar, os programas já instalados
+                      deixam de aceitar as versões novas e têm de ser reinstalados à mão.
+  (LEITURA_TOKEN e PASSWORD_GERAL só seriam usados se o repositório voltasse a privado.)
 
 Segurança
   - O programa dos colegas só instala versões assinadas e com o zip intacto (sha256).
-  - Quem souber a password geral consegue ler o repositório, mas não publicar.
-  - Quem tiver acesso de escrita a este repositório consegue publicar (o workflow usa os
-    segredos). Não dê acesso de escrita a mais ninguém.
-  - Nunca pôr SAF-T, Excel, CSV ou dados de clientes no repositório (o .gitignore bloqueia
-    os casos habituais).
+  - Quem tiver acesso de escrita a este repositório consegue publicar (o workflow usa o
+    segredo). Não dê acesso de escrita a mais ninguém.
+  - Nunca pôr SAF-T, Excel, CSV ou dados de clientes no repositório: é público.
 
-Renovar o token de leitura (antes de expirar)
-  1. Criar um token novo igual (Contents: Read-only, só saft-excel).
-  2. Settings > Secrets and variables > Actions > LEITURA_TOKEN > Update.
-  3. Subir VERSAO em SAFT_EXCEL/versao.py e fazer commit (ou pedir ao Claude).
-     Os colegas recebem o token novo com essa atualização, desde que o antigo ainda
-     esteja válido. Se já tiver expirado, têm de instalar à mão o zip da release nova.
-
-Mudar a password geral
-  Atualizar o segredo PASSWORD_GERAL e publicar uma versão nova. Depois de atualizarem,
-  os colegas têm de escrever a password nova uma vez.
+Publicar uma versão nova
+  Subir VERSAO em SAFT_EXCEL/versao.py e fazer commit em main (ou pedir ao Claude).
 
 Colegas novos
-  Descarregar o SAFT_EXCEL-vN.zip da última release (Releases, à direita na página do
-  repositório), enviar-lhes o zip e dizer-lhes a password geral à parte.
+  Enviar o link https://github.com/Pedrooruben1/saft-excel/releases/latest
+  (descarregam o SAFT_EXCEL-vN.zip).
   Extrair tudo e correr Instalar_tudo.bat.

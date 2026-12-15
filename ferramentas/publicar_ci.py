@@ -5,8 +5,10 @@ Publicação automática do SAFT_EXCEL, corrida pelo GitHub Actions (.github/wor
 Segredos do repositório (Settings > Secrets and variables > Actions):
   SEGREDO_ASSINATURA  password longa de onde é derivada a chave de assinatura (Ed25519).
                       Enquanto não mudar, a chave é sempre a mesma.
+  Só se o repositório for PRIVADO:
   LEITURA_TOKEN       token fine-grained só de leitura (Contents: Read-only) deste repositório.
   PASSWORD_GERAL      password de ativação que os colegas escrevem uma vez.
+  Com o repositório PÚBLICO, estes dois não são usados: os colegas não precisam de token.
 
 Só publica se SAFT_EXCEL/versao.py tiver uma versão maior do que a publicada.
 """
@@ -59,16 +61,22 @@ def chave_de(segredo):
 
 def main():
     seg = {n: os.environ.get(n, "").strip() for n in ("SEGREDO_ASSINATURA", "LEITURA_TOKEN", "PASSWORD_GERAL")}
-    faltam = [n for n, v in seg.items() if not v]
+    token = os.environ["GITHUB_TOKEN"]
+    dono, repo = os.environ["GITHUB_REPOSITORY"].split("/")
+    ramo = os.environ.get("GITHUB_REF_NAME", "main")
+    st, info = pedido("GET", f"{API}/repos/{dono}/{repo}", token)
+    if st != 200:
+        sys.exit(f"Não consegui ler os dados do repositório ({st}): {info.get('message')}")
+    privado = bool(info.get("private"))
+    print("Repositório " + ("PRIVADO: o programa leva o token de leitura cifrado." if privado
+                            else "PÚBLICO: os colegas não precisam de token nem de password."))
+    precisos = ("SEGREDO_ASSINATURA", "LEITURA_TOKEN", "PASSWORD_GERAL") if privado else ("SEGREDO_ASSINATURA",)
+    faltam = [n for n in precisos if not seg[n]]
     if faltam:
         sys.exit("Faltam segredos do repositório: " + ", ".join(faltam) +
                  ". Crie-os em Settings > Secrets and variables > Actions.")
     if len(seg["SEGREDO_ASSINATURA"]) < 16:
         sys.exit("SEGREDO_ASSINATURA demasiado curto (mínimo 16 caracteres).")
-    token = os.environ["GITHUB_TOKEN"]
-    dono, repo = os.environ["GITHUB_REPOSITORY"].split("/")
-    ramo = os.environ.get("GITHUB_REF_NAME", "main")
-
     sys.path.insert(0, PROGRAMA)
     import atualizacao
     import versao
@@ -77,8 +85,8 @@ def main():
     pub = priv.public_key().public_bytes(serialization.Encoding.Raw, serialization.PublicFormat.Raw).hex()
     print(f"Chave pública: {pub}")
 
-    # o token de leitura tem de funcionar (é o que os colegas vão usar)
-    st, info = pedido("GET", f"{API}/repos/{dono}/{repo}", seg["LEITURA_TOKEN"])
+    # repositório privado: o token de leitura tem de funcionar (é o que os colegas vão usar)
+    st, info = pedido("GET", f"{API}/repos/{dono}/{repo}", seg["LEITURA_TOKEN"]) if privado else (200, {})
     if st != 200:
         sys.exit(f"O LEITURA_TOKEN não consegue ler o repositório ({st}): {info.get('message')}. "
                  "Confirme que é fine-grained, só para este repositório, com Contents: Read-only, e que não expirou.")
@@ -103,8 +111,10 @@ def main():
     try:
         prog = os.path.join(tmp, "SAFT_EXCEL")
         shutil.copytree(PROGRAMA, prog, ignore=shutil.ignore_patterns("__pycache__", "*.json"))
-        cifrado = atualizacao.cifrar_token(seg["LEITURA_TOKEN"], seg["PASSWORD_GERAL"])
-        assert atualizacao.decifrar_token(cifrado, seg["PASSWORD_GERAL"]) == seg["LEITURA_TOKEN"]
+        cifrado = ""
+        if privado:
+            cifrado = atualizacao.cifrar_token(seg["LEITURA_TOKEN"], seg["PASSWORD_GERAL"])
+            assert atualizacao.decifrar_token(cifrado, seg["PASSWORD_GERAL"]) == seg["LEITURA_TOKEN"]
         with open(os.path.join(prog, "distribuicao.py"), "w", encoding="utf-8") as f:
             f.write('"""Onde o programa procura atualizações. Gerado na publicação (GitHub Actions)."""\n'
                     f"GITHUB_OWNER = {dono!r}\nGITHUB_REPO = {repo!r}\nCHAVE_PUBLICA = {pub!r}\n"

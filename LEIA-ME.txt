@@ -13,9 +13,7 @@ Instalar (ou atualizar)
 Atualizações automáticas
   Ao abrir, o programa verifica no GitHub se há versão nova. Se houver, aparece
   "Atualização disponível"; com Sim, atualiza e reinicia sozinho.
-  Na primeira vez, o programa pede a "password de ativação". É uma password geral,
-  igual para todos: peça-a a quem distribui o programa. Só é pedida uma vez em cada
-  computador. Se for mudada, o programa volta a pedi-la.
+  Não é preciso token nem password.
   Só são instaladas versões assinadas por quem publica.
   Também se pode verificar no separador "Atualizações" > Verificar agora.
   (Quem publica: ver ferramentas\LEIA-ME-PUBLICAR.txt no repositório.)
